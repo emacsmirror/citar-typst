@@ -1,0 +1,17 @@
+#+title: citar-typst
+
+[[https:typst.app][Typst]] support for [[https://github.com/emacs-citar/citar][Citar]].
+
+* Synopsis
+
+This is under construction.
+
+* Description
+
+* Installation
+
+* Issues and contributing
+
+* Authors
+
+ - [[https://lambdaland.org][Ashton Wiersdorf]]
