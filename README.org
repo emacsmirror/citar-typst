@@ -4,9 +4,11 @@
 
 * Synopsis
 
-This is under construction.
+Citar is an Emacs library to make it easy to work with citations in documents of various kinds. (LaTeX, Markdown, Org) This package extends Citar to support Typst files.
 
 * Description
+
+The key function is =citar-insert-citation=. This reads the citation files and pulls up all the citation keys. You can then select a key with whatever completing-read interface you use, and Citar will insert the citation keys with the correct format for you.
 
 * Installation
 
