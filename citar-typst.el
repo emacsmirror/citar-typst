@@ -138,7 +138,7 @@ point."
 ;; Citar integration
 (defvar citar-major-mode-functions)
 (with-eval-after-load 'citar
-  (add-to-list 'citar-marjor-mode-functions
+  (add-to-list 'citar-major-mode-functions
                '((typst-ts-mode) .
                  ((local-bib-files . citar-typst-local-bib-files)
                   (insert-keys . citar-typst-insert-keys)
