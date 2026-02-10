@@ -22,8 +22,6 @@
 (require 'citar)
 (require 'treesit)
 
-(defvar citar-major-mode-functions)
-
 (defcustom citar-typst-prompt-for-extra-arguments t
   "Whether to prompt for additional arguments when inserting a citation."
   :group 'citar-typst
@@ -69,17 +67,6 @@
       (if (and supplement (not (string-empty-p supplement)))
           (format "@%s[%s]" key supplement)
         (format "@%s" key))))
-
-(defun citar-typst--hook-into-citar ()
-  (add-to-list 'citar-marjor-mode-functions
-               '((typst-ts-mode) .
-                 ((local-bib-files . citar-typst-local-bib-files)
-                  (insert-keys . citar-typst-insert-keys)
-                  (insert-citation . citar-typst-insert-citation)
-                  (insert-edit . citar-typst-insert-edit)
-                  (key-at-point . citar-typst-key-at-point)
-                  (citation-at-point . citar-typst-citation-at-point)
-                  (list-keys . citar-typst-list-keys)))))
 
 ;;;###autoload
 (defun citar-typst-insert-citation (keys &optional invert-prompt command)
@@ -147,6 +134,19 @@ point."
                   (match-string-no-properties 3))
               matches))
       (delete-dups (nreverse matches)))))
+
+;; Citar integration
+(defvar citar-major-mode-functions)
+(with-eval-after-load 'citar
+  (add-to-list 'citar-marjor-mode-functions
+               '((typst-ts-mode) .
+                 ((local-bib-files . citar-typst-local-bib-files)
+                  (insert-keys . citar-typst-insert-keys)
+                  (insert-citation . citar-typst-insert-citation)
+                  (insert-edit . citar-typst-insert-edit)
+                  (key-at-point . citar-typst-key-at-point)
+                  (citation-at-point . citar-typst-citation-at-point)
+                  (list-keys . citar-typst-list-keys)))))
 
 (provide 'citar-typst)
 ;;; citar-typst.el ends here
