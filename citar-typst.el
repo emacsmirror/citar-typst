@@ -20,6 +20,7 @@
 ;;; Code:
 
 (require 'citar)
+(require 'thingatpt)
 (require 'treesit)
 
 (defcustom citar-typst-prompt-for-extra-arguments t
