@@ -18,9 +18,12 @@
   :group 'citar-typst
   :type 'boolean)
 
-;; FIXME: make this match the #cite(...) syntax as well
+;; (defconst citar-typst-citation-key-regexp
+;;   "\\(?:@\\([-_[:alnum:]]+\\)\\|#cite(<\\([-_[:alnum:]]+\\)>)\\|#cite(label(\"\\([-_[:alnum:]]+\\)\"))\\)"
+;;   "Regular expression to match a Typst citation key.")
+
 (defconst citar-typst-citation-key-regexp
-  "@\\([-_[:alnum:]]+\\)"
+  "\\(?:@\\([-_[:alnum:]]+\\)\\(?:\\[.*?\\]\\)?\\|#cite(<\\([-_[:alnum:]]+\\)>)\\|#cite(label(\"\\([-_[:alnum:]]+\\)\"))\\)"
   "Regular expression to match a Typst citation key.")
 
 ;;;###autoload
@@ -37,35 +40,55 @@
                               (treesit-query-capture (treesit-buffer-root-node) query))))))
       (substring-no-properties local-bib 1 -1))))
 
-;; this one looks good
 ;;;###autoload
 (defun citar-typst-insert-keys (keys)
   "Insert space-separated and @-prefixed KEYS in a Typst buffer."
   (insert (mapconcat (lambda (k) (concat "@" k)) keys " ")))
 
-;; this one needs work
+(defun citar-typst--format-citation (key supplement &optional form style)
+  (if (or (and form (not (string-empty-p form)))
+          (and style (not (string-empty-p style))))
+      (format "#cite(<%s>%s%s%s)"
+              key
+              (or (and supplement (not (string-empty-p supplement))
+                       (format ", supplement: \"%s\"" supplement))
+                  "")
+              (or (and form (not (string-empty-p form)) form
+                       (format ", form: \"%s\"" form))
+                  "")
+              (or (and style (not (string-empty-p style)) style
+                       (format ", style: \"%s\"" style))
+                  ""))
+      ;; Use compact style for just key w/ optional supplement
+      (if (and supplement (not (string-empty-p supplement)))
+          (format "@%s[%s]" key supplement)
+        (format "@%s" key))))
+
 ;;;###autoload
 (defun citar-typst-insert-citation (keys &optional invert-prompt command)
   "Insert a citation consisting of KEYS."
   (let* ((citation (citar-typst-citation-at-point))
          (keys (if citation (seq-difference keys (car citation)) keys))
          (keyconcat (mapconcat (lambda (k) (concat "@" k)) keys " "))
-         (prompt (xor invert-prompt citar-typst-prompt-for-extra-arguments)))
+         (prompt (xor invert-prompt citar-typst-prompt-for-extra-arguments))
+         (sup (when prompt (read-from-minibuffer "Supplement: ")))
+         (style (when prompt (read-from-minibuffer "Style: ")))
+         (form (when prompt (completing-read "Form: " '("normal" "prose" "full" "author" "year")))))
     (when keys
-      (if (or (not citation)
-              (= (point) (cadr citation))
-              (= (point) (cddr citation)))
-          (let* ((sup (when prompt (read-from-minibuffer "Supplement: "))))
-            (insert (if sup
-                        ;; FIXME: keyconcat is probably the wrong thing!
-                        (format "#cite(%s, supplement: %s)" keyconcat sup)
-                      (citar-typst-insert-keys keys))))
-        (if (= (point) (1+ (cadr citation)))
-            (save-excursion (insert "@" keyconcat " "))
-          (skip-chars-forward " " (cddr citation))
-          (insert " @" keyconcat))))))
+      (let ((keys-fmt (mapconcat
+            (lambda (k) (citar-typst--format-citation k sup form style))
+            keys
+            " ")))
+        (if (or (not citation)
+                (= (point) (cadr citation))
+                (= (point) (cddr citation)))
+            ;; true case: outside a citation
+            (insert keys-fmt)
+          ;; false case: inside a citation
+          (progn
+            (skip-chars-forward "^ .@" (cddr citation))
+            (insert " " keys-fmt)))))))
 
-;; probably correct, once citar-typst-insert-citation improved
 ;;;###autoload
 (defun citar-typst-insert-edit (&optional _arg)
   "Prompt for keys and call `citar-typst-insert-citation."
@@ -76,7 +99,9 @@
   (save-excursion
     (backward-word)
     (when (re-search-forward citar-typst-citation-key-regexp nil 'noerror)
-      (match-string-no-properties 1))))
+      (or (match-string-no-properties 1)
+          (match-string-no-properties 2)
+          (match-string-no-properties 3)))))
 
 ;;;###autoload
 (defun citar-typst-citation-at-point ()
@@ -87,7 +112,9 @@ BOUNDS is a pair of buffer positions. Citation keys are found using
 point."
   (interactive)
   (when (thing-at-point-looking-at citar-typst-citation-key-regexp)
-    (cons (match-string-no-properties 1)
+    (cons (or (match-string-no-properties 1)
+              (match-string-no-properties 2)
+              (match-string-no-properties 3))
           (cons (match-beginning 0) (match-end 0)))))
 
 ;;;###autoload
@@ -96,7 +123,10 @@ point."
     (let (matches)
       (goto-char (point-min))
       (while (re-search-forward citar-typst-citation-key-regexp nil t)
-        (push (match-string-no-properties 1) matches))
+        (push (or (match-string-no-properties 1)
+                  (match-string-no-properties 2)
+                  (match-string-no-properties 3))
+              matches))
       (delete-dups (nreverse matches)))))
 
 (provide 'citar-typst)
