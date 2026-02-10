@@ -1,17 +1,28 @@
 ;;; citar-typst.el --- Typst support for citar -*- lexical-binding: t; -*-
 
+;; Copyright © 2026 Ashton Wiersdorf
+
+;; Author: Ashton Wiersdorf <https://lambdaland.org/>
+;; Maintainer: Ashton Wiersdorf <https://lambdaland.org/>
+;; Created: February 10, 2026
+;; Version: 0.0.1
+;; Homepage: https://codeberg.org/ashton314/citar-typst
+;; SPDX-FileCopyrightText: 2026 Ashton Wiersdorf
 ;; SPDX-License-Identifier: GPL-3.0-or-later
+;; Package-Requires ((emacs "30.1") (citar "1.4"))
 
 ;; This file is not part of GNU Emacs.
-;;
+
 ;;; Commentary:
 
-;; This is a small package to make citar usable for Typst documents.
+;; This is a small package to make Citar usable for Typst documents.
 
 ;;; Code:
 
 (require 'citar)
 (require 'treesit)
+
+(defvar citar-major-mode-functions)
 
 (defcustom citar-typst-prompt-for-extra-arguments t
   "Whether to prompt for additional arguments when inserting a citation."
@@ -58,6 +69,17 @@
       (if (and supplement (not (string-empty-p supplement)))
           (format "@%s[%s]" key supplement)
         (format "@%s" key))))
+
+(defun citar-typst--hook-into-citar ()
+  (add-to-list 'citar-marjor-mode-functions
+               '((typst-ts-mode) .
+                 ((local-bib-files . citar-typst-local-bib-files)
+                  (insert-keys . citar-typst-insert-keys)
+                  (insert-citation . citar-typst-insert-citation)
+                  (insert-edit . citar-typst-insert-edit)
+                  (key-at-point . citar-typst-key-at-point)
+                  (citation-at-point . citar-typst-citation-at-point)
+                  (list-keys . citar-typst-list-keys)))))
 
 ;;;###autoload
 (defun citar-typst-insert-citation (keys &optional invert-prompt command)
@@ -127,3 +149,4 @@ point."
       (delete-dups (nreverse matches)))))
 
 (provide 'citar-typst)
+;;; citar-typst.el ends here
