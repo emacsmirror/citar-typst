@@ -18,13 +18,8 @@
   :group 'citar-typst
   :type 'boolean)
 
-;; (defconst citar-typst-citation-key-regexp
-;;   "\\(?:@\\([-_[:alnum:]]+\\)\\|#cite(<\\([-_[:alnum:]]+\\)>)\\|#cite(label(\"\\([-_[:alnum:]]+\\)\"))\\)"
-;;   "Regular expression to match a Typst citation key.")
-
 (defconst citar-typst-citation-key-regexp
-  "\\(?:@\\([-_[:alnum:]]+\\)\\(?:\\[.*?\\]\\)?\\|#cite(<\\([-_[:alnum:]]+\\)>)\\|#cite(label(\"\\([-_[:alnum:]]+\\)\"))\\)"
-  "Regular expression to match a Typst citation key.")
+  "\\(?:#cite(<\\([^>]+\\)>[^)]*)\\|#cite(label(\"\\([^\"]+\\)\")[^)]*)\\|@\\([-_[:alnum:]]+\\)\\(?:\\[[^]]*\\]\\)?\\)")
 
 ;;;###autoload
 (defun citar-typst-local-bib-files ()
@@ -86,7 +81,7 @@
             (insert keys-fmt)
           ;; false case: inside a citation
           (progn
-            (skip-chars-forward "^ .@" (cddr citation))
+            (goto-char (cddr citation))
             (insert " " keys-fmt)))))))
 
 ;;;###autoload
@@ -97,7 +92,9 @@
 ;;;###autoload
 (defun citar-typst-key-at-point ()
   (save-excursion
-    (backward-word)
+    ;; (skip-chars-backward "^@#")
+    ;; (backward-char)
+    (backward-word 2)
     (when (re-search-forward citar-typst-citation-key-regexp nil 'noerror)
       (or (match-string-no-properties 1)
           (match-string-no-properties 2)
