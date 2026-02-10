@@ -29,10 +29,13 @@
   :type 'boolean)
 
 (defconst citar-typst-citation-key-regexp
-  "\\(?:#cite(<\\([^>]+\\)>[^)]*)\\|#cite(label(\"\\([^\"]+\\)\")[^)]*)\\|@\\([-_[:alnum:]]+\\)\\(?:\\[[^]]*\\]\\)?\\)")
+  "\\(?:#cite(<\\([^>]+\\)>[^)]*)\\|#cite(label(\"\\([^\"]+\\)\")[^)]*)\\|@\\([-_[:alnum:]]+\\)\\(?:\\[[^]]*\\]\\)?\\)"
+  "Regex matching Typst citation keys.
+Matches both the #cite(<key>) and @key forms, along with optional args.")
 
 ;;;###autoload
 (defun citar-typst-local-bib-files ()
+  "Look for #bibliography(...) and load the files it specifies."
   (let ((query (treesit-query-compile
                 'typst
                 '((call
@@ -51,6 +54,12 @@
   (insert (mapconcat (lambda (k) (concat "@" k)) keys " ")))
 
 (defun citar-typst--format-citation (key supplement &optional form style)
+  "Format a citation given the key and optional arguments.
+
+Tries to use a minimal citation. For example, if just given the KEY,
+formats as @refHere1942. If KEY and SUPPLEMENT given, format as
+@refHere1942[supplement here like p. 99]. If FORM or STYLE are
+specified, uses the more verbose #cite(...) syntax to format it."
   (if (or (and form (not (string-empty-p form)))
           (and style (not (string-empty-p style))))
       (format "#cite(<%s>%s%s%s)"
@@ -126,6 +135,7 @@ point."
 
 ;;;###autoload
 (defun citar-typst-list-keys ()
+  "Return a list of all citation keys in the current buffer."
   (save-excursion
     (let (matches)
       (goto-char (point-min))
