@@ -9,7 +9,7 @@
 ;; Homepage: https://codeberg.org/ashton314/citar-typst
 ;; SPDX-FileCopyrightText: 2026 Ashton Wiersdorf
 ;; SPDX-License-Identifier: GPL-3.0-or-later
-;; Package-Requires ((emacs "30.1") (citar "1.4"))
+;; Package-Requires: ((emacs "29.1") (citar "1.4"))
 
 ;; This file is not part of GNU Emacs.
 
@@ -29,8 +29,10 @@
   :type 'boolean)
 
 (defconst citar-typst-citation-key-regexp
+  ;;    #cite(<refKeyHere>, ...)    #cite(label("refKeyHere"), ...)       @refKeyHere[...]
   "\\(?:#cite(<\\([^>]+\\)>[^)]*)\\|#cite(label(\"\\([^\"]+\\)\")[^)]*)\\|@\\([-_[:alnum:]]+\\)\\(?:\\[[^]]*\\]\\)?\\)"
   "Regex matching Typst citation keys.
+
 Matches both the #cite(<key>) and @key forms, along with optional args.")
 
 ;;;###autoload
