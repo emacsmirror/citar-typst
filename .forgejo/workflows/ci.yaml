@@ -1,41 +1,49 @@
-# name: CI
+name: CI
 
-# on:
-#   push:
-#     branches: [ main, master ]
-#   pull_request:
-#     branches: [ main, master ]
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
 
-# jobs:
-#   test:
-#     runs-on: codeberg-small-lazy
-#     strategy:
-#       matrix:
-#         emacs_version:
-#           - '29.1'
-#           - '30.1'
+jobs:
+  test:
+    # runs-on: codeberg-small-lazy
+    runs-on: codeberg-small
+    strategy:
+      matrix:
+        emacs_version:
+          - '29.1'
+          - '30.1'
 
-#     steps:
-#       - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-#       - uses: purcell/setup-emacs@master
-#         with:
-#           version: ${{ matrix.emacs_version }}
+      - name: Sanity check
+        run: |
+          ls -la test
 
-#       - name: Install dependencies
-#         run: |
-#           emacs --version
-#           # Install citar if it's not vendored
-#           emacs --batch \
-#             --eval "(require 'package)" \
-#             --eval "(add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\"))" \
-#             --eval "(package-initialize)" \
-#             --eval "(package-refresh-contents)" \
-#             --eval "(package-install 'citar)"
+      - name: checking env
+        run: env
 
-#       - name: Run tests
-#         run: |
-#           emacs --batch \
-#             -L . \
-#             -l test/citar-typst-test.el \
-#             -f ert-run-tests-batch-and-exit
+      - uses: https://github.com/purcell/setup-emacs@master
+        with:
+          version: ${{ matrix.emacs_version }}
+
+      - name: Install dependencies
+        run: |
+          emacs --version
+          # Install citar if it's not vendored
+          emacs --batch \
+            --eval "(require 'package)" \
+            --eval "(add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\"))" \
+            --eval "(package-initialize)" \
+            --eval "(package-refresh-contents)" \
+            --eval "(package-install 'citar)"
+
+      - name: Run tests
+        run: |
+          emacs --batch \
+            -L . \
+            -l $GITHUB_WORKSPACE/test/citar-typst-test.el \
+            -f ert-run-tests-batch-and-exit
