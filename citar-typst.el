@@ -117,9 +117,8 @@ If INVERT-PROMPT is non-nil, invert the meaning of
 (defun citar-typst-key-at-point ()
   "Return the citation key at point or nil if none."
   (save-excursion
-    ;; (skip-chars-backward "^@#")
-    ;; (backward-char)
-    (backward-word 2)
+    (skip-chars-backward "^@#")
+    (backward-word)               ; backward-char errors if moving past beginning of buffer
     (when (re-search-forward citar-typst-citation-key-regexp nil 'noerror)
       (or (match-string-no-properties 1)
           (match-string-no-properties 2)
