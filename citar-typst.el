@@ -81,8 +81,11 @@ specified, uses the more verbose #cite(...) syntax to format it."
         (format "@%s" key))))
 
 ;;;###autoload
-(defun citar-typst-insert-citation (keys &optional invert-prompt command)
-  "Insert a citation consisting of KEYS."
+(defun citar-typst-insert-citation (keys &optional invert-prompt)
+  "Insert a citation consisting of KEYS.
+
+If INVERT-PROMPT is non-nil, invert the meaning of
+`citar-markdown-prompt-for-extra-arguments'."
   (let* ((citation (citar-typst-citation-at-point))
          (keys (if citation (seq-difference keys (car citation)) keys))
          (keyconcat (mapconcat (lambda (k) (concat "@" k)) keys " "))
@@ -112,6 +115,7 @@ specified, uses the more verbose #cite(...) syntax to format it."
 
 ;;;###autoload
 (defun citar-typst-key-at-point ()
+  "Return the citation key at point or nil if none."
   (save-excursion
     ;; (skip-chars-backward "^@#")
     ;; (backward-char)
