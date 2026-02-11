@@ -19,13 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Sanity check
-        run: |
-          ls -la test
-
-      - name: checking env
-        run: env
-
       - uses: https://github.com/purcell/setup-emacs@master
         with:
           version: ${{ matrix.emacs_version }}
@@ -45,5 +38,5 @@ jobs:
         run: |
           emacs --batch \
             -L . \
-            -l $GITHUB_WORKSPACE/test/citar-typst-test.el \
+            -l test/citar-typst-test.el \
             -f ert-run-tests-batch-and-exit
