@@ -150,18 +150,21 @@ point."
               matches))
       (delete-dups (nreverse matches)))))
 
-;; Citar integration
+;; Plug these functions into Citar
 (defvar citar-major-mode-functions)
+
+;;;###autoload
 (with-eval-after-load 'citar
-  (add-to-list 'citar-major-mode-functions
-               '((typst-ts-mode) .
-                 ((local-bib-files . citar-typst-local-bib-files)
-                  (insert-keys . citar-typst-insert-keys)
-                  (insert-citation . citar-typst-insert-citation)
-                  (insert-edit . citar-typst-insert-edit)
-                  (key-at-point . citar-typst-key-at-point)
-                  (citation-at-point . citar-typst-citation-at-point)
-                  (list-keys . citar-typst-list-keys)))))
+  (unless (assoc '(typst-ts-mode) citar-major-mode-functions)
+    (push '((typst-ts-mode) .
+            ((local-bib-files . citar-typst-local-bib-files)
+             (insert-keys . citar-typst-insert-keys)
+             (insert-citation . citar-typst-insert-citation)
+             (insert-edit . citar-typst-insert-edit)
+             (key-at-point . citar-typst-key-at-point)
+             (citation-at-point . citar-typst-citation-at-point)
+             (list-keys . citar-typst-list-keys)))
+          citar-major-mode-functions)))
 
 (provide 'citar-typst)
 ;;; citar-typst.el ends here
