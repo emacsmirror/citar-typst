@@ -5,7 +5,7 @@
 ;; Author: Ashton Wiersdorf <https://lambdaland.org/>
 ;; Maintainer: Ashton Wiersdorf <https://lambdaland.org/>
 ;; Created: February 10, 2026
-;; Version: 0.0.1
+;; Version: 1.0.0
 ;; Homepage: https://codeberg.org/ashton314/citar-typst
 ;; SPDX-FileCopyrightText: 2026 Ashton Wiersdorf
 ;; SPDX-License-Identifier: GPL-3.0-or-later
@@ -88,7 +88,6 @@ If INVERT-PROMPT is non-nil, invert the meaning of
 `citar-markdown-prompt-for-extra-arguments'."
   (let* ((citation (citar-typst-citation-at-point))
          (keys (if citation (seq-difference keys (car citation)) keys))
-         (keyconcat (mapconcat (lambda (k) (concat "@" k)) keys " "))
          (prompt (xor invert-prompt citar-typst-prompt-for-extra-arguments))
          (sup (when prompt (read-from-minibuffer "Supplement: ")))
          (style (when prompt (read-from-minibuffer "Style: ")))

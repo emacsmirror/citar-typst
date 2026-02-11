@@ -8,7 +8,7 @@
 
 # jobs:
 #   test:
-#     runs-on: codeberg-small
+#     runs-on: codeberg-small-lazy
 #     strategy:
 #       matrix:
 #         emacs_version:
