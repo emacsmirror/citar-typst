@@ -26,7 +26,6 @@ jobs:
       - name: Install dependencies
         run: |
           emacs --version
-          # Install citar if it's not vendored
           emacs --batch \
             --eval "(require 'package)" \
             --eval "(add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\"))" \

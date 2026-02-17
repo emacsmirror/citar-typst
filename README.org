@@ -4,6 +4,12 @@
 
 * Synopsis
 
+#+begin_src emacs-lisp
+  (use-package citar-typst
+    :config
+    (citar-typst-mode))
+#+end_src
+
 Citar is an Emacs library to make it easy to work with citations in documents of various kinds. (LaTeX, Markdown, Org) This package extends Citar to support Typst files.
 
 
@@ -24,6 +30,8 @@ As of 2026-02-10 this code is under heavy development and is not yet on any pack
 
 In the mean time, you can clone this repo and add =citar-typst.el= to your load path. If you don't know how to do that, then this package is still too unstable for you. ;) I'm working on it, I promise!
 
+After getting the package, you need to enable the global minor mode =citar-typst-mode= to turn on the integration.
+
 
 * Issues and contributing
 
@@ -35,11 +43,13 @@ Pull requests are welcome! Before submitting a PR, please add tests for your sub
 
 This policy will evolve.
 
-Low-effort, AI-generated PRs and issues will be closed and submitters will be blocked from further participation. If you are blocked you may submit an appeal to me (Ashton) personally via email. You are responsible for 100% of what you submit. If your only reason for including some code is "the AI did it", you will be barred from this project in disgrace.
+Low-effort, AI-generated PRs and issues will be closed and submitters will be blocked from further participation. If you are blocked and feel that this was a mistake, you may submit an appeal to me (Ashton) personally via email. *You are responsible for 100% of what you submit.* If your only reason for including some code is "the AI did it", you will be barred from this project in disgrace. Don't make me denounce you via a [[https://github.com/mitchellh/vouch][Vouch]]-like system.
 
 Issue descriptions and PR notes *MUST* be entirely human-written. (Exception: if English is not your native language, I am OK with you writing in your native language and then using an LLM to translate, provided you mention that you did this.) I built this software for humans to use and enjoy. I do not want to interface with robots while working on it.
 
-You can use generative AI to assist in building features, provided you are mindful in its use. AI should reduce grunt work and improve code quality. For example, I used an LLM to generate most of the tests for this package—consequently, this package is much better tested than I would have had the patience for! Another good use is to help get some familiarity with Elisp. You should seek to learn and write as much of the code yourself as you can.
+You can use generative AI to assist in building features, provided you are mindful in its use. AI should reduce grunt work and improve code quality. For example, I used an LLM to generate most of the tests for this package—consequently, this package is much better tested than I would have had the patience for! Another good use is to help get some familiarity with Elisp.
+
+You should seek to learn and write as much of the code yourself as you can.
 
 Be smart, be responsible, and don't let the LLM do the thinking for you.
 
@@ -52,6 +62,7 @@ This software is released under the GPLv3.
 * Authors
 
  - [[https://lambdaland.org][Ashton Wiersdorf]]
+
 
 * Footnotes
 

@@ -154,17 +154,22 @@ point."
 (defvar citar-major-mode-functions)
 
 ;;;###autoload
-(with-eval-after-load 'citar
-  (unless (assoc '(typst-ts-mode) citar-major-mode-functions)
-    (push '((typst-ts-mode) .
-            ((local-bib-files . citar-typst-local-bib-files)
-             (insert-keys . citar-typst-insert-keys)
-             (insert-citation . citar-typst-insert-citation)
-             (insert-edit . citar-typst-insert-edit)
-             (key-at-point . citar-typst-key-at-point)
-             (citation-at-point . citar-typst-citation-at-point)
-             (list-keys . citar-typst-list-keys)))
-          citar-major-mode-functions)))
+(define-minor-mode citar-typst-mode
+  "Support for using Citar in Typst files."
+  :global t
+  (if citar-typst-mode
+      (unless (assoc '(typst-ts-mode) citar-major-mode-functions)
+        (push '((typst-ts-mode) .
+                ((local-bib-files . citar-typst-local-bib-files)
+                 (insert-keys . citar-typst-insert-keys)
+                 (insert-citation . citar-typst-insert-citation)
+                 (insert-edit . citar-typst-insert-edit)
+                 (key-at-point . citar-typst-key-at-point)
+                 (citation-at-point . citar-typst-citation-at-point)
+                 (list-keys . citar-typst-list-keys)))
+              citar-major-mode-functions))
+    (setopt citar-major-mode-functions
+            (assoc-delete-all '(typst-ts-mode) citar-major-mode-functions))))
 
 (provide 'citar-typst)
 ;;; citar-typst.el ends here
