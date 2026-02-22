@@ -23,6 +23,10 @@
 (require 'thingatpt)
 (require 'treesit)
 
+(defgroup citar-typst nil
+  "Extension to make Citar work with Typst files"
+  :group 'citar)
+
 (defcustom citar-typst-prompt-for-extra-arguments t
   "Whether to prompt for additional arguments when inserting a citation."
   :group 'citar-typst
