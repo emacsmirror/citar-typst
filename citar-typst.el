@@ -92,13 +92,13 @@ specified, uses the more verbose #cite(...) syntax to format it."
   "Insert a citation consisting of KEYS.
 
 If INVERT-PROMPT is non-nil, invert the meaning of
-`citar-markdown-prompt-for-extra-arguments'."
+`citar-typst-prompt-for-extra-arguments'."
   (let* ((citation (citar-typst-citation-at-point))
          (keys (if citation (seq-difference keys (car citation)) keys))
          (prompt (xor invert-prompt citar-typst-prompt-for-extra-arguments))
          (sup (when prompt (read-from-minibuffer "Supplement: ")))
          (style (when prompt (read-from-minibuffer "Style: ")))
-         (form (when prompt (completing-read "Form: " '("normal" "prose" "full" "author" "year")))))
+         (form (when prompt (completing-read "Form: " '("" "normal" "prose" "full" "author" "year")))))
     (when keys
       (let ((keys-fmt (mapconcat
             (lambda (k) (citar-typst--format-citation k sup form style))
