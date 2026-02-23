@@ -369,6 +369,60 @@ Point is placed at the beginning of the buffer before executing BODY."
   (should (equal (citar-typst--format-citation "Goedel1931" "p. 22" "" nil)
                  "@Goedel1931[p. 22]")))
 
+;;; Tests for citar-typst-local-bib-files
+
+(ert-deftest citar-typst-test-local-bib-files-single ()
+  "Test extracting a single bibliography file path."
+  (citar-typst-test-with-temp-buffer
+      "#bibliography(\"refs.bib\")"
+    (cl-letf* ((fake-node-text "\"refs.bib\"")
+               ((symbol-function 'treesit-buffer-root-node)
+                (lambda () 'fake-root))
+               ((symbol-function 'treesit-query-capture)
+                (lambda (&rest _)
+                  (list (cons 'bib-file 'fake-bib-node))))
+               ((symbol-function 'treesit-node-text)
+                (lambda (node) fake-node-text)))
+      (should (equal (citar-typst-local-bib-files) "refs.bib")))))
+
+(ert-deftest citar-typst-test-local-bib-files-with-path ()
+  "Test extracting bibliography file with directory path."
+  (citar-typst-test-with-temp-buffer
+      "#bibliography(\"citations/refs.bib\")"
+    (cl-letf* ((fake-node-text "\"citations/refs.bib\"")
+               ((symbol-function 'treesit-buffer-root-node)
+                (lambda () 'fake-root))
+               ((symbol-function 'treesit-query-capture)
+                (lambda (&rest _)
+                  (list (cons 'bib-file 'fake-bib-node))))
+               ((symbol-function 'treesit-node-text)
+                (lambda (node) fake-node-text)))
+      (should (equal (citar-typst-local-bib-files) "citations/refs.bib")))))
+
+(ert-deftest citar-typst-test-local-bib-files-none ()
+  "Test when no bibliography is present."
+  (citar-typst-test-with-temp-buffer
+      "Lorem ipsum dolor sit amet."
+    (cl-letf (((symbol-function 'treesit-buffer-root-node)
+               (lambda () 'fake-root))
+              ((symbol-function 'treesit-query-capture)
+               (lambda (&rest _) nil)))
+      (should (null (citar-typst-local-bib-files))))))
+
+(ert-deftest citar-typst-test-local-bib-files-not-string-literal ()
+  "Test that nil is returned when bibliography arg is not a string literal."
+  (citar-typst-test-with-temp-buffer
+      "#bibliography(my_refs)"
+    (cl-letf* ((fake-node-text "my_refs") ; no quotes
+               ((symbol-function 'treesit-buffer-root-node)
+                (lambda () 'fake-root))
+               ((symbol-function 'treesit-query-capture)
+                (lambda (&rest _)
+                  (list (cons 'bib-file 'fake-bib-node))))
+               ((symbol-function 'treesit-node-text)
+                (lambda (node) fake-node-text)))
+      (should (null (citar-typst-local-bib-files))))))
+
 (provide 'citar-typst-test)
 
 ;;; citar-typst-test.el ends here

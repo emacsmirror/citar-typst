@@ -46,12 +46,15 @@ Matches both the #cite(<key>) and @key forms, along with optional args.")
                 'typst
                 '((call
                    item: (_) @fn
-                   (group (_) @bib-file)
+                   (group (string) @bib-file)
                    (:equal @fn "bibliography"))))))
     (when-let* ((local-bib
                  (treesit-node-text
                   (cdr (assoc 'bib-file
-                              (treesit-query-capture (treesit-buffer-root-node) query))))))
+                              (treesit-query-capture (treesit-buffer-root-node) query)))))
+                ((and (> (length local-bib) 2)
+                  (string-prefix-p "\"" local-bib)
+                  (string-suffix-p "\"" local-bib))))
       (substring-no-properties local-bib 1 -1))))
 
 ;;;###autoload
