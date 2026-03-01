@@ -2,6 +2,8 @@
 
 [[https:typst.app][Typst]] support for [[https://github.com/emacs-citar/citar][Citar]].
 
+[[https://melpa.org/#/citar-typst][file:https://melpa.org/packages/citar-typst-badge.svg]]
+
 * Synopsis
 
 #+begin_src emacs-lisp
@@ -26,11 +28,13 @@ The key function from Citar is =citar-insert-citation=. This reads the citation 
 
 * Installation
 
-As of 2026-02-10 this code is under heavy development and is not yet on any package hosting system. Once this gets to a reasonable state of maturity I will be publishing it so you can install it with =package.el= or the like.
+Citar-Typst is available on [[https://melpa.org/#/citar-typst][MELPA]]. Once installed, turn on =citar-typst-mode= to enable the integration:
 
-In the mean time, you can clone this repo and add =citar-typst.el= to your load path. If you don't know how to do that, then this package is still too unstable for you. ;) I'm working on it, I promise!
-
-After getting the package, you need to enable the global minor mode =citar-typst-mode= to turn on the integration.
+#+begin_src emacs-lisp
+  (use-package citar-typst
+    :config
+    (citar-typst-mode))
+#+end_src
 
 
 * Issues and contributing
